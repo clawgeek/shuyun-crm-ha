@@ -8,7 +8,7 @@
 version: "3.8"
 
 x-app-common: &app-common
-  image: yixiaoyun/crm-backend:latest
+  image: shuyun/crm-backend:latest
   environment:
     TENANT_MODE: multi
     MYSQL_HOST: mysql-master

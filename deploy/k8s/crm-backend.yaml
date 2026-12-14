@@ -5,7 +5,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: crm-backend
-  namespace: yixiaoyun
+  namespace: shuyun
   labels:
     app: crm-backend
 spec:
@@ -30,14 +30,14 @@ spec:
                 topologyKey: topology.kubernetes.io/zone
       containers:
         - name: crm-backend
-          image: yixiaoyun/crm-backend:latest
+          image: shuyun/crm-backend:latest
           ports:
             - containerPort: 8080
           env:
             - name: MYSQL_HOST
-              value: "mysql-master.yixiaoyun.svc"
+              value: "mysql-master.shuyun.svc"
             - name: REDIS_HOST
-              value: "redis-cluster.yixiaoyun.svc"
+              value: "redis-cluster.shuyun.svc"
             - name: KAFKA_BROKERS
               value: "kafka-1:9092,kafka-2:9092,kafka-3:9092"
           readinessProbe:
@@ -56,7 +56,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: crm-backend
-  namespace: yixiaoyun
+  namespace: shuyun
 spec:
   selector:
     app: crm-backend
@@ -70,7 +70,7 @@ apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
   name: crm-backend-hpa
-  namespace: yixiaoyun
+  namespace: shuyun
 spec:
   scaleTargetRef:
     apiVersion: apps/v1

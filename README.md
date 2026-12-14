@@ -1,6 +1,6 @@
-# 亿销云 CRM · 高可用架构与电话接入方案
+# 枢云 CRM · 高可用架构与电话接入方案
 
-![亿销云 CRM Banner](docs/assets/banner.png)
+![枢云 CRM Banner](docs/assets/banner.png)
 
 > 面向销售团队的企业客户经营一体化平台：电话集成（SIP/呼叫中心）、客户资产沉淀、销售全流程闭环（线索 → 回款），并按高可用（HA）标准规划冗余、故障转移与可观测性。
 >
@@ -75,7 +75,7 @@
 
 ```bash
 # 1. 进入仓库目录
-cd 亿销云-HA架构
+cd 枢云-HA架构
 
 # 2. 启动整套演示编排（MySQL 主从 / Redis / Kafka / openSIPS / FreeSWITCH×2 / RTPProxy / CRM 应用）
 docker compose -f docker-compose.ha.yml up -d
