@@ -1,0 +1,26 @@
+# ---- 版本控制 ----
+.git/
+.github/
+*.lock
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# ---- 运行/临时文件 ----
+*.log
+*.tmp
+.DS_Store
+.idea/
+.vscode/
+*.crdownload
+
+# ---- 构建产物（保留源码与配置）----
+dist/
+build/
+node_modules/

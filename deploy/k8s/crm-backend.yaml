@@ -1,0 +1,93 @@
+# CRM 应用 Deployment 示例（K8s）
+# 要点：无状态多副本、跨 AZ 反亲和、HPA 弹性、Pod 健康检查、资源限制。
+# 占位镜像/命名空间按实际替换；生产接入 Ingress + 证书管理。
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: crm-backend
+  namespace: yixiaoyun
+  labels:
+    app: crm-backend
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: crm-backend
+  template:
+    metadata:
+      labels:
+        app: crm-backend
+    spec:
+      # 跨可用区反亲和：尽量把副本调度到不同 AZ，避免单 AZ 故障全挂
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    app: crm-backend
+                topologyKey: topology.kubernetes.io/zone
+      containers:
+        - name: crm-backend
+          image: yixiaoyun/crm-backend:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: MYSQL_HOST
+              value: "mysql-master.yixiaoyun.svc"
+            - name: REDIS_HOST
+              value: "redis-cluster.yixiaoyun.svc"
+            - name: KAFKA_BROKERS
+              value: "kafka-1:9092,kafka-2:9092,kafka-3:9092"
+          readinessProbe:
+            httpGet: { path: /health/ready, port: 8080 }
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /health/live, port: 8080 }
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          resources:
+            requests: { cpu: "200m", memory: "512Mi" }
+            limits:   { cpu: "1000m", memory: "1Gi" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: crm-backend
+  namespace: yixiaoyun
+spec:
+  selector:
+    app: crm-backend
+  ports:
+    - port: 80
+      targetPort: 8080
+  type: ClusterIP
+---
+# 弹性伸缩：按 CPU/内存或自定义话务指标（并发通话数）扩缩
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: crm-backend-hpa
+  namespace: yixiaoyun
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: crm-backend
+  minReplicas: 3
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: 75
